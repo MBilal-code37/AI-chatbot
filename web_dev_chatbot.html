@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .chat-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .online-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 12px;
+            height: 12px;
+            background: #4ade80;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #4ade80;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-message {
+            background: #f1f5f9;
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+
+        .chat-input {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input input:focus {
+            border-color: #4facfe;
+        }
+
+        .chat-input button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .chat-input button:hover {
+            transform: scale(1.05);
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #f8fafc;
+        }
+
+        .suggestion {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .suggestion:hover {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+        }
+
+        .typing-indicator {
+            display: none;
+            background: #f1f5f9;
+            padding: 12px 16px;
+            border-radius: 18px;
+            align-self: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.5s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .product-suggestion {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .product-image {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 2px;
+        }
+
+        .product-price {
+            color: #059669;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="online-indicator"></div>
+            <h2>Shop Assistant AI</h2>
+            <p>Available 24/7 to help you shop</p>
+        </div>
+        
+        <div class="suggestions">
+            <div class="suggestion" onclick="sendMessage(this.textContent)">Track Order</div>
+            <div class="suggestion" onclick="sendMessage(this.textContent)">New Arrivals</div>
+            <div class="suggestion" onclick="sendMessage(this.textContent)">Returns Policy</div>
+            <div class="suggestion" onclick="sendMessage(this.textContent)">Popular Items</div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                Hi there! 👋 I'm your AI shopping assistant. How can I help you today?
+            </div>
+            <div class="message bot-message">
+                You can ask me about products, track orders, or get shopping recommendations!
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        // Sample product data for demo
+        const products = [
+            { name: "Wireless Headphones", price: "$79.99", category: "Electronics" },
+            { name: "Running Shoes", price: "$129.99", category: "Footwear" },
+            { name: "Smart Watch", price: "$199.99", category: "Electronics" },
+            { name: "Leather Wallet", price: "$45.99", category: "Accessories" }
+        ];
+
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            messageDiv.textContent = message;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addProductSuggestion(product) {
+            const suggestionDiv = document.createElement('div');
+            suggestionDiv.className = 'product-suggestion';
+            suggestionDiv.innerHTML = `
+                <div class="product-image">🛒</div>
+                <div class="product-info">
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">${product.price}</div>
+                </div>
+            `;
+            chatMessages.appendChild(suggestionDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        function getBotResponse(userMessage) {
+            const message = userMessage.toLowerCase();
+            
+            if (message.includes('hello') || message.includes('hi') || message.includes('hey')) {
+                return "Hello! 👋 How can I assist you with your shopping today?";
+            }
+            else if (message.includes('track') || message.includes('order')) {
+                return "I can help you track your order! Could you please provide your order number?";
+            }
+            else if (message.includes('return') || message.includes('refund')) {
+                return "Our return policy allows returns within 30 days of purchase. Items must be unused and in original packaging. Would you like help processing a return?";
+            }
+            else if (message.includes('new') || message.includes('arrival')) {
+                return "We have some exciting new arrivals! Here are some popular items:";
+            }
+            else if (message.includes('popular') || message.includes('best') || message.includes('top')) {
+                return "Here are our most popular items right now:";
+            }
+            else if (message.includes('help') || message.includes('support')) {
+                return "I'm here to help! You can ask me about products, track orders, returns, or get recommendations. What would you like to know?";
+            }
+            else if (message.includes('thank')) {
+                return "You're welcome! 😊 Is there anything else I can help you with?";
+            }
+            else {
+                return "I'm not sure I understand. Could you ask about products, orders, returns, or recommendations? I'm here to help with your shopping needs!";
+            }
+        }
+
+        function sendMessage(message) {
+            const userMessage = message || userInput.value.trim();
+            if (!userMessage) return;
+
+            // Add user message
+            addMessage(userMessage, true);
+            userInput.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Simulate bot thinking time
+            setTimeout(() => {
+                hideTypingIndicator();
+                const botResponse = getBotResponse(userMessage);
+                addMessage(botResponse);
+
+                // Add product suggestions for relevant queries
+                const lowerMessage = userMessage.toLowerCase();
+                if (lowerMessage.includes('new') || lowerMessage.includes('popular') || lowerMessage.includes('best') || lowerMessage.includes('recommend')) {
+                    setTimeout(() => {
+                        const randomProducts = [...products].sort(() => 0.5 - Math.random()).slice(0, 2);
+                        randomProducts.forEach(product => {
+                            setTimeout(() => addProductSuggestion(product), 300);
+                        });
+                    }, 500);
+                }
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Initialize with welcome message
+        setTimeout(() => {
+            addMessage("Welcome to our online store! -shopping-bag- I'm here to help you find what you're looking for.");
+        }, 500);
+    </script>
+</body>
+</html>
+
